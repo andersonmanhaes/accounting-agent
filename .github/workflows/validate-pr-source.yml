@@ -29,11 +29,11 @@ jobs:
           fi
 
           if [ "$TARGET" == "staging" ]; then
-            if [[ "$SOURCE" == hotfix/* || "$SOURCE" == release/* || "$SOURCE" == fix/* ]]; then
+            if [[ "$SOURCE" == "main" || "$SOURCE" == feature/* || "$SOURCE" == hotfix/* ]]; then
               echo "✅ Origem permitida para staging."
               exit 0
             else
-              echo "❌ Erro: A branch 'staging' aceita PR apenas de 'hotfix/*', 'release/*' ou 'fix/*'."
+              echo "❌ Erro: A branch 'staging' aceita PR apenas de 'main', 'feature/*' ou 'hotfix/*'."
               exit 1
             fi
           fi
