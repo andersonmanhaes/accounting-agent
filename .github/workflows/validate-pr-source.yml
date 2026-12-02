@@ -1,0 +1,39 @@
+name: Validar Origem do Pull Request
+
+on:
+  pull_request:
+    branches:
+      - main
+      - staging
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  check-source-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar branch de origem
+        run: |
+          TARGET="${{ github.base_ref }}"
+          SOURCE="${{ github.head_ref }}"
+
+          echo "Destino: $TARGET | Origem: $SOURCE"
+
+          if [ "$TARGET" == "main" ]; then
+            if [[ "$SOURCE" == "staging" || "$SOURCE" == hotfix/* ]]; then
+              echo "✅ Origem permitida para main."
+              exit 0
+            else
+              echo "❌ Erro: A branch 'main' aceita PR apenas de 'staging' ou 'hotfix/*'."
+              exit 1
+            fi
+          fi
+
+          if [ "$TARGET" == "staging" ]; then
+            if [[ "$SOURCE" == hotfix/* || "$SOURCE" == release/* || "$SOURCE" == fix/* ]]; then
+              echo "✅ Origem permitida para staging."
+              exit 0
+            else
+              echo "❌ Erro: A branch 'staging' aceita PR apenas de 'hotfix/*', 'release/*' ou 'fix/*'."
+              exit 1
+            fi
+          fi
